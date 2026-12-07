@@ -1,7 +1,7 @@
 const std = @import("std");
 
 /// Release version. Bump it in the commit that gets tagged; the tag must be "v" ++ this.
-const release_version = "0.8.0";
+const release_version = "0.8.1";
 
 pub fn build(b: *std.Build) void {
     // -Drelease (or --release) builds ReleaseSafe, as the published binaries are; -Doptimize=<mode>
