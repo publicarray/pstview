@@ -4,11 +4,15 @@ const std = @import("std");
 const release_version = "0.8.0";
 
 pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
     // -Drelease (or --release) builds ReleaseSafe, as the published binaries are; -Doptimize=<mode>
     // picks any mode; neither gives a Debug build.
     const release = b.option(bool, "release", "Build for end users (ReleaseSafe)") orelse (b.graph.release_mode != .off);
     const optimize: std.builtin.Optimize = if (release) .ReleaseSafe else b.standardOptimizeOption(.{});
+    // A release build runs on any CPU of its architecture (x86-64 baseline: SSE2, no AVX / AVX-512;
+    // aarch64: Armv8-A; macOS arm64: Apple M1), not just the build machine's: with no -Dtarget
+    // or -Dcpu it targets this OS and architecture with the baseline CPU instead of the native one.
+    // An explicit -Dtarget=<arch>-<os> is baseline already; -Dcpu=native opts back in.
+    const target = b.standardTargetOptions(.{ .default_target = if (release) .{ .cpu_model = .baseline } else .{} });
 
     // Version shown in Help > About and by `pstx --version`, from `git describe`: "0.2.0" for a
     // tagged build, "0.2.0-3-g98aac75" for commits after the tag ("-dirty" with local changes).
